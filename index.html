@@ -2,68 +2,155 @@
 <html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
-    <title>終末地養成精算器 - 最終拆分版</title>
+    <title>終末地養成精算器 - 靜默儲存版</title>
     <style>
         body { font-family: sans-serif; background: #121212; color: #e0e0e0; padding: 20px; }
-        .grid { display: grid; grid-template-columns: 1fr 380px; gap: 20px; max-width: 1150px; margin: auto; }
+        
+        .grid { 
+            display: grid; 
+            grid-template-columns: 350px 350px 380px; 
+            gap: 30px; 
+            max-width: 1200px; 
+            margin: auto; 
+            justify-content: center;
+        }
+        
         .card { background: #1e1e1e; padding: 18px; border-radius: 8px; margin-bottom: 15px; border: 1px solid #333; }
         h3 { color: #f0ad4e; margin-top: 0; border-bottom: 1px solid #444; padding-bottom: 8px; font-size: 1.1em; }
-        .input-row { display: flex; align-items: center; margin-bottom: 12px; gap: 10px; }
-        .input-row label { flex: 1; font-size: 0.9em; }
-        select { background: #2d2d2d; color: #fff; border: 1px solid #555; padding: 6px; border-radius: 4px; width: 180px; }
+        
+        .input-row { display: flex; align-items: center; margin-bottom: 8px; gap: 10px; }
+        .input-row label { flex: 1; font-size: 0.85em; color: #bbb; }
+        select, input { background: #2d2d2d; color: #fff; border: 1px solid #555; padding: 5px; border-radius: 4px; }
+        select { width: 160px; }
+        input { width: 70px; text-align: center; }
+        
         table { width: 100%; border-collapse: collapse; }
-        td { padding: 8px 0; border-bottom: 1px solid #333; font-size: 0.95em; }
-        .val { text-align: right; font-weight: bold; color: #f0ad4e; }
-        .item-label { color: #888; font-size: 0.8em; background: #252525; padding-left: 8px; height: 28px; vertical-align: middle; border-left: 4px solid #f0ad4e; }
-        .sticky { position: sticky; top: 20px; }
-        .section-title { font-weight: bold; color: #777; margin: 15px 0 8px; font-size: 0.8em; letter-spacing: 1px; }
-        option:disabled { color: #555; font-style: italic; }
+        td { padding: 8px 10px; border-bottom: 1px solid #2a2a2a; font-size: 0.95em; }
+        .val { text-align: right; font-weight: bold; color: #f0ad4e; width: 80px; }
+        .item-label { color: #888; font-size: 0.8em; background: #1a1a1a; height: 32px; vertical-align: middle; border-left: 4px solid #f0ad4e; padding-left: 12px; }
+        
+        .scroll-area { 
+            max-height: 85vh; 
+            overflow-y: auto; 
+            padding-right: 10px; 
+        }
+        
+        .scroll-area::-webkit-scrollbar { width: 6px; }
+        .scroll-area::-webkit-scrollbar-thumb { background: #444; border-radius: 3px; }
+
+        .char-border { border-top: 3px solid #f0ad4e; }
+        .wp-border { border-top: 3px solid #5dade2; }
+        .inv-border { border-top: 3px solid #2ecc71; }
+        .res-border { border-top: 3px solid #e74c3c; }
+        hr { border: 0; border-top: 1px solid #333; margin: 10px 0; }
     </style>
 </head>
 <body>
 
+<h2 style="text-align: center; color: #f0ad4e; margin-bottom: 20px;">角色 & 武器養成整合精算器</h2>
+
 <div class="grid">
-    <div class="inputs">
-        <div class="card">
-            <h3>1. 角色突破目標階段</h3>
+    <div class="col-setup">
+        <div class="card char-border">
+            <h3>1. 角色突破與等級</h3>
             <div class="input-row">
-                <label>目標狀態</label>
-                <select id="targetLv" onchange="updateOptions(); calc();">
-                    <option value="0">Lv.20 (菁英 I 前)</option>
-                    <option value="1">菁英 I (突破完成)</option>
-                    <option value="2">Lv.40 (菁英 II 前)</option>
-                    <option value="3">菁英 II (突破完成)</option>
-                    <option value="4">Lv.60 (菁英 III 前)</option>
-                    <option value="5">菁英 III (突破完成)</option>
-                    <option value="6">Lv.80 (菁英 IV 前)</option>
-                    <option value="7">菁英 IV (突破完成)</option>
-                    <option value="8" selected>Lv.90 (最終滿級)</option>
+                <label>角色目標狀態</label>
+                <select id="targetLv" onchange="updateCharOptions(); calc();">
+                    <option value="-1" selected>Lv.0 (初始狀態)</option>
+                    <option value="0">Lv.20 (精英化 I 前)</option>
+                    <option value="1">精英化 I (突破完成)</option>
+                    <option value="2">Lv.40 (精英化 II 前)</option>
+                    <option value="3">精英化 II (突破完成)</option>
+                    <option value="4">Lv.60 (精英化 III 前)</option>
+                    <option value="5">精英化 III (突破完成)</option>
+                    <option value="6">Lv.80 (精英化 IV 前)</option>
+                    <option value="7">精英化 IV (突破完成)</option>
+                    <option value="8">Lv.90 (最終滿級)</option>
                 </select>
             </div>
         </div>
 
         <div class="card">
-            <h3>2. 戰鬥技能目標</h3>
+            <h3>2. 角色戰鬥技能</h3>
             <div class="input-row"><label>普通攻擊</label><select id="s1" onchange="calc()"></select></div>
-            <div class="input-row"><label>戰技 </label><select id="s2" onchange="calc()"></select></div>
-            <div class="input-row"><label>連協技 </label><select id="s3" onchange="calc()"></select></div>
-            <div class="input-row"><label>終結技 </label><select id="s4" onchange="calc()"></select></div>
+            <div class="input-row"><label>戰技</label><select id="s2" onchange="calc()"></select></div>
+            <div class="input-row"><label>連協技</label><select id="s3" onchange="calc()"></select></div>
+            <div class="input-row"><label>終結技</label><select id="s4" onchange="calc()"></select></div>
         </div>
 
         <div class="card">
-            <h3>3. 天賦陣列目標</h3>
-            <div class="section-title">核心天賦</div>
-            <div class="input-row"><label>信賴區 (節點 1-4)</label><select id="t_trust" onchange="calc()"></select></div>
-            <div class="input-row"><label>天賦 1 (節點 1-2)</label><select id="t_f1" onchange="calc()"></select></div>
-            <div class="input-row"><label>天賦 2 (節點 1-2)</label><select id="t_f2" onchange="calc()"></select></div>
-            <div class="input-row"><label>基建 1 (節點 1-2)</label><select id="t_b1" onchange="calc()"></select></div>
-            <div class="input-row"><label>基建 2 (節點 1-2)</label><select id="t_b2" onchange="calc()"></select></div>
+            <h3>3. 角色天賦陣列</h3>
+            <div class="input-row"><label>信賴區 (1-4)</label><select id="t_trust" onchange="calc()"></select></div>
+            <div class="input-row"><label>天賦 1 (1-2)</label><select id="t_f1" onchange="calc()"></select></div>
+            <div class="input-row"><label>天賦 2 (1-2)</label><select id="t_f2" onchange="calc()"></select></div>
+            <hr>
+            <div class="input-row"><label>基建 1 (1-2)</label><select id="t_b1" onchange="calc()"></select></div>
+            <div class="input-row"><label>基建 2 (1-2)</label><select id="t_b2" onchange="calc()"></select></div>
+        </div>
+
+        <div class="card wp-border">
+            <h3>4. 武器突破與等級</h3>
+            <div class="input-row">
+                <label>武器目標狀態</label>
+                <select id="wpTargetLv" onchange="calc();">
+                    <option value="-1" selected>Lv.0 (初始狀態)</option>
+                    <option value="0">Lv.20 (突破 1 前)</option>
+                    <option value="1">突破 1 (突破完成)</option>
+                    <option value="2">Lv.40 (突破 2 前)</option>
+                    <option value="3">突破 2 (突破完成)</option>
+                    <option value="4">Lv.60 (突破 3 前)</option>
+                    <option value="5">突破 3 (突破完成)</option>
+                    <option value="6">Lv.80 (突破 4 前)</option>
+                    <option value="7">突破 4 (突破完成)</option>
+                    <option value="8">Lv.90 (最終滿級)</option>
+                </select>
+            </div>
+        </div>
+        <button onclick="clearStorage()" style="width: 100%; background: #444; color: #fff; border: none; padding: 10px; border-radius: 4px; cursor: pointer; opacity: 0.6;">重設所有數據</button>
+    </div>
+
+    <div class="col-inventory">
+        <div class="card inv-border scroll-area">
+            <h3>現有庫存素材</h3>
+            <div class="input-row"><label>現有折金券</label><input type="number" id="h_gold" value="0" oninput="calc()"></div>
+            <hr>
+            <div class="input-row"><label>高級作戰經驗</label><input type="number" id="h_cbH" value="0" oninput="calc()"></div>
+            <div class="input-row"><label>中級作戰經驗</label><input type="number" id="h_cbM" value="0" oninput="calc()"></div>
+            <div class="input-row"><label>高級認知載體</label><input type="number" id="h_cgH" value="0" oninput="calc()"></div>
+            <div class="input-row"><label>初級認知載體</label><input type="number" id="h_cgL" value="0" oninput="calc()"></div>
+            <hr>
+            <div class="input-row"><label>武器檢查裝置(藍)</label><input type="number" id="h_wpL" value="0" oninput="calc()"></div>
+            <div class="input-row"><label>武器檢查套組(紫)</label><input type="number" id="h_wpH" value="0" oninput="calc()"></div>
+            <hr>
+            <div class="input-row"><label>協議圓盤</label><input type="number" id="h_d" value="0" oninput="calc()"></div>
+            <div class="input-row"><label>協議圓盤組</label><input type="number" id="h_dg" value="0" oninput="calc()"></div>
+            <div class="input-row"><label>輕香菇</label><input type="number" id="h_m1" value="0" oninput="calc()"></div>
+            <div class="input-row"><label>中香菇</label><input type="number" id="h_m2" value="0" oninput="calc()"></div>
+            <div class="input-row"><label>重香菇</label><input type="number" id="h_m3" value="0" oninput="calc()"></div>
+            <div class="input-row"><label>高級香菇</label><input type="number" id="h_m4" value="0" oninput="calc()"></div>
+            <div class="input-row"><label>珍貴材料(精英)</label><input type="number" id="h_re" value="0" oninput="calc()"></div>
+            <hr>
+            <div class="input-row"><label>協議稜柱</label><input type="number" id="h_p" value="0" oninput="calc()"></div>
+            <div class="input-row"><label>協議稜柱組</label><input type="number" id="h_pg" value="0" oninput="calc()"></div>
+            <div class="input-row"><label>晶化多齒葉</label><input type="number" id="h_l1" value="0" oninput="calc()"></div>
+            <div class="input-row"><label>純晶多齒葉</label><input type="number" id="h_l2" value="0" oninput="calc()"></div>
+            <div class="input-row"><label>至晶多齒葉</label><input type="number" id="h_l3" value="0" oninput="calc()"></div>
+            <div class="input-row"><label>晶狀葉</label><input type="number" id="h_cl" value="0" oninput="calc()"></div>
+            <div class="input-row"><label>珍貴材料(專精)</label><input type="number" id="h_rs" value="0" oninput="calc()"></div>
+            <hr>
+            <div class="input-row"><label>強固模具</label><input type="number" id="h_wd1" value="0" oninput="calc()"></div>
+            <div class="input-row"><label>重型強固模具</label><input type="number" id="h_wd2" value="0" oninput="calc()"></div>
+            <div class="input-row"><label>輕黯石</label><input type="number" id="h_ws1" value="0" oninput="calc()"></div>
+            <div class="input-row"><label>中黯石</label><input type="number" id="h_ws2" value="0" oninput="calc()"></div>
+            <div class="input-row"><label>重黯石</label><input type="number" id="h_ws3" value="0" oninput="calc()"></div>
+            <div class="input-row"><label>金色石頭</label><input type="number" id="h_ws4" value="0" oninput="calc()"></div>
+            <div class="input-row"><label>珍貴材料(武器)</label><input type="number" id="h_wrare" value="0" oninput="calc()"></div>
         </div>
     </div>
 
-    <div class="results">
-        <div class="card sticky">
-            <h3>所需素材清單</h3>
+    <div class="col-results">
+        <div class="card res-border scroll-area">
+            <h3>總計所需素材清單</h3>
             <table id="resTable"></table>
         </div>
     </div>
@@ -73,27 +160,36 @@
 const skillNames = ["1級", "2級", "3級", "4級", "5級", "6級", "7級", "8級", "9級", "專精I", "專精II", "專精III"];
 const nodeNames = ["未開啟", "節點 1", "節點 2", "節點 3", "節點 4"];
 
-function updateOptions() {
-    const state = parseInt(document.getElementById('targetLv').value);
-    
-    // 重新校正實質突破等級 (elite)
-    // 0: Lv20前(無), 1: 精I完(I), 2: 40前(I), 3: 精II完(II), 4: 60前(II), 5: 精III完(III), 6: 80前(III), 7: 精IV完(IV), 8: 90滿(IV)
-    let elite = 0;
-    if (state >= 1 && state <= 2) elite = 1;
-    else if (state >= 3 && state <= 4) elite = 2;
-    else if (state >= 5 && state <= 6) elite = 3;
-    else if (state >= 7) elite = 4;
+function saveToLocal() {
+    const inputs = document.querySelectorAll('input, select');
+    const data = {};
+    inputs.forEach(el => { data[el.id] = el.value; });
+    localStorage.setItem('endfield_calc_data', JSON.stringify(data));
+    // 已移除提示文字顯示邏輯
+}
 
-    // 技能上限邏輯修正 (依照最新要求)
-    // 未菁英化(0): 1級
-    // 菁英 I (1): 3級
-    // 菁英 II (2): 6級
-    // 菁英 III (3): 9級
-    // 菁英 IV (4): 12級 (含專精)
-    const skillMax = (elite === 0) ? 1 : 
-                    (elite === 1) ? 3 : 
-                    (elite === 2) ? 6 : 
-                    (elite === 3) ? 9 : 12;
+function loadFromLocal() {
+    const data = JSON.parse(localStorage.getItem('endfield_calc_data'));
+    if (!data) return;
+    if (data['targetLv']) document.getElementById('targetLv').value = data['targetLv'];
+    updateCharOptions(); 
+    Object.keys(data).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = data[id];
+    });
+}
+
+function clearStorage() {
+    if(confirm('確定要清空所有數據嗎？')) {
+        localStorage.removeItem('endfield_calc_data');
+        location.reload();
+    }
+}
+
+function updateCharOptions() {
+    const state = parseInt(document.getElementById('targetLv').value);
+    let elite = (state === -1) ? -1 : (state >= 1 && state <= 2) ? 1 : (state >= 3 && state <= 4) ? 2 : (state >= 5 && state <= 6) ? 3 : (state >= 7) ? 4 : 0;
+    const skillMax = (elite === -1 || elite === 0) ? 1 : (elite === 1) ? 3 : (elite === 2) ? 6 : (elite === 3) ? 9 : 12;
 
     ["s1", "s2", "s3", "s4"].forEach(id => {
         const sel = document.getElementById(id);
@@ -105,15 +201,9 @@ function updateOptions() {
             html += `<option value="${lv}" ${disabled}>${n}</option>`;
         });
         sel.innerHTML = html;
-        // 如果當前選擇超過上限，強制跳回上限等級
-        if (curVal > skillMax) {
-            sel.value = skillMax;
-        } else {
-            sel.value = curVal;
-        }
+        sel.value = (curVal > skillMax) ? 1 : curVal;
     });
 
-    // 天賦限制數據 (維持原樣)
     const tLimits = { t_trust:[1,2,3,4], t_f1:[1,2], t_f2:[2,3], t_b1:[1,3], t_b2:[2,4] };
     Object.keys(tLimits).forEach(id => {
         const sel = document.getElementById(id);
@@ -124,92 +214,105 @@ function updateOptions() {
             html += `<option value="${i+1}" ${disabled}>${nodeNames[i+1]}</option>`;
         });
         sel.innerHTML = html;
-        if (curVal > 0 && elite < tLimits[id][curVal-1]) {
-            sel.value = 0;
-        } else {
-            sel.value = curVal;
-        }
+        sel.value = (curVal > 0 && elite < tLimits[id][curVal-1]) ? 0 : curVal;
     });
 }
 
 function calc() {
-    const state = parseInt(document.getElementById('targetLv').value);
-    let r = { gold:0, cbExp:0, cgExp:0, disc:0, discG:0, mush:[0,0,0,0], p:0, pg:0, leaf:[0,0,0], cogL:0, rare:0 };
+    let cr = { gold:0, cbExp:0, cgExp:0, d:0, dg:0, m1:0, m2:0, m3:0, m4:0, p:0, pg:0, l1:0, l2:0, l3:0, cl:0, rs:0, re:0 };
+    const cState = parseInt(document.getElementById('targetLv').value);
 
-    // 等級分階累算
-    if(state >= 0) { r.cbExp += 23000; r.gold += 820; }
-    if(state >= 1) { r.disc += 8; r.mush[0] += 3; r.gold += 3200; } 
-    if(state >= 2) { r.cbExp += 249000; r.gold += 12540; }
-    if(state >= 3) { r.disc += 25; r.mush[1] += 5; r.gold += 13000; } 
-    if(state >= 4) { r.cbExp += 476000; r.gold += 23900; }
-    if(state >= 5) { r.discG += 24; r.mush[2] += 5; r.gold += 36000; } 
-    if(state >= 6) { r.cgExp += 466000; r.gold += 109180; }
-    if(state >= 7) { r.discG += 36; r.mush[3] += 8; r.gold += 100000; } 
-    if(state >= 8) { r.cgExp += 580000; r.gold += 238980; } 
+    if (cState !== -1) {
+        if(cState >= 0) { cr.cbExp += 23000; cr.gold += 820; }
+        if(cState >= 1) { cr.d += 8; cr.m1 += 3; cr.gold += 3200; } 
+        if(cState >= 2) { cr.cbExp += 249000; cr.gold += 12540; }
+        if(cState >= 3) { cr.d += 25; cr.m2 += 5; cr.gold += 13000; } 
+        if(cState >= 4) { cr.cbExp += 476000; cr.gold += 23900; }
+        if(cState >= 5) { cr.dg += 24; cr.m3 += 5; cr.gold += 36000; } 
+        if(cState >= 6) { cr.cgExp += 466000; cr.gold += 109180; }
+        if(cState >= 7) { cr.dg += 36; cr.m4 += 8; cr.gold += 100000; cr.re += 20; } 
+        if(cState >= 8) { cr.cgExp += 580000; cr.gold += 238980; } 
 
-    // 技能消耗 (1-12)
-    const sCosts = [
-        {p:6, l:[1,0,0], g:1000}, {p:12, l:[2,0,0], g:2700}, {p:16, l:[0,1,0], g:3200},
-        {p:21, l:[0,1,0], g:4200}, {p:27, l:[0,2,0], g:5400}, {pg:6, l:[0,0,1], g:8200},
-        {pg:8, l:[0,0,1], g:10500}, {pg:15, l:[0,0,2], g:18000}, 
-        {pg:15, cl:3, rare:6, g:24000}, {pg:24, cl:6, rare:16, g:30000}, {pg:50, cl:12, rare:36, g:65000}
-    ];
-    ["s1","s2","s3","s4"].forEach(id => {
-        let lv = parseInt(document.getElementById(id).value);
-        for(let i=0; i<lv-1; i++){
-            let c = sCosts[i];
-            r.p += c.p||0; r.pg += c.pg||0; r.leaf[0] += c.l?c.l[0]:0; r.leaf[1] += c.l?c.l[1]:0; r.leaf[2] += c.l?c.l[2]:0;
-            r.cogL += c.cl||0; r.rare += c.rare||0; r.gold += c.g;
-        }
-    });
+        const sCosts = [{p:6, l:[1,0,0], g:1000}, {p:12, l:[2,0,0], g:2700}, {p:16, l:[0,1,0], g:3200}, {p:21, l:[0,1,0], g:4200}, {p:27, l:[0,2,0], g:5400}, {pg:6, l:[0,0,1], g:8200}, {pg:8, l:[0,0,1], g:10500}, {pg:15, l:[0,0,2], g:18000}, {pg:15, cl:3, rs:6, g:24000}, {pg:24, cl:6, rs:16, g:30000}, {pg:50, cl:12, rs:36, g:65000}];
+        ["s1","s2","s3","s4"].forEach(id => {
+            let lv = parseInt(document.getElementById(id).value);
+            for(let i=0; i<lv-1; i++){
+                let c = sCosts[i];
+                cr.p += c.p||0; cr.pg += c.pg||0; cr.l1+=c.l?c.l[0]:0; cr.l2+=c.l?c.l[1]:0; cr.l3+=c.l?c.l[2]:0; cr.cl += c.cl||0; cr.rs += c.rs||0; cr.gold += c.g;
+            }
+        });
+        const tData = { t_trust: [{p:5,g:1000},{p:10,g:1800},{pg:10,g:6000},{pg:20,g:12000}], t_f1: [{p:12,g:2400},{pg:40,g:8600}], t_f2: [{p:48,g:10000},{pg:28,g:24000}], t_b1: [{p:6,g:1600},{pg:12,g:8000}], t_b2: [{p:12,g:3000},{pg:20,g:20000}] };
+        Object.keys(tData).forEach(id => {
+            for(let i=0; i<parseInt(document.getElementById(id).value); i++){ cr.p += tData[id][i].p||0; cr.pg += tData[id][i].pg||0; cr.gold += tData[id][i].g; }
+        });
+    }
 
-    const tData = {
-        t_trust: [{p:5,g:1000},{p:10,g:1800},{pg:10,g:6000},{pg:20,g:12000}],
-        t_f1: [{p:12,g:2400},{pg:40,g:8600}], t_f2: [{p:48,g:10000},{pg:28,g:24000}],
-        t_b1: [{p:6,g:1600},{pg:12,g:8000}], t_b2: [{p:12,g:3000},{pg:20,g:20000}]
-    };
-    Object.keys(tData).forEach(id => {
-        let targetNode = parseInt(document.getElementById(id).value);
-        for(let i=0; i<targetNode; i++) {
-            r.p += tData[id][i].p||0; r.pg += tData[id][i].pg||0; r.gold += tData[id][i].g;
-        }
-    });
+    let wr = { gold:0, exp:0, d1:0, d2:0, s1:0, s2:0, s3:0, s4:0, rare:0 };
+    const wState = parseInt(document.getElementById('wpTargetLv').value);
+    if (wState !== -1) {
+        if(wState >= 0) { wr.exp += 9000; wr.gold += 640; }
+        if(wState >= 1) { wr.d1 += 5; wr.s1 += 3; wr.gold += 2200; } 
+        if(wState >= 2) { wr.exp += 96600; wr.gold += 9760; }
+        if(wState >= 3) { wr.d1 += 18; wr.s2 += 5; wr.gold += 8500; } 
+        if(wState >= 4) { wr.exp += 185000; wr.gold += 18610; }
+        if(wState >= 5) { wr.d2 += 20; wr.s3 += 5; wr.gold += 25000; } 
+        if(wState >= 6) { wr.exp += 906400; wr.gold += 94840; }
+        if(wState >= 7) { wr.d2 += 30; wr.s4 += 8; wr.rare += 16; wr.gold += 90000; } 
+        if(wState >= 8) { wr.exp += 1320400; wr.gold += 217540; }
+    }
 
-    // 換算書本數
-    const cbHigh = Math.floor(r.cbExp / 10000);
-    const cbMid = Math.ceil((r.cbExp % 10000) / 1000);
-    const cgHigh = Math.floor(r.cgExp / 10000);
-    const cgMid = Math.ceil((r.cgExp % 10000) / 1000);
+    const v = (id) => Math.max(0, parseInt(document.getElementById(id).value) || 0);
+    const resGold = Math.max(0, (cr.gold + wr.gold) - v('h_gold'));
+    const resCb = Math.max(0, cr.cbExp - (v('h_cbH')*10000 + v('h_cbM')*1000));
+    const resCg = Math.max(0, cr.cgExp - (v('h_cgH')*10000 + v('h_cgL')*1000));
+    const resWp = Math.max(0, wr.exp - (v('h_wpH')*10000 + v('h_wpL')*1000));
 
     document.getElementById('resTable').innerHTML = `
-        <tr><td>折金券 (總計)</td><td class="val">${r.gold.toLocaleString()}</td></tr>
-        <tr><td colspan="2" class="item-label">經驗書系列</td></tr>
-        <tr><td>高級作戰經驗 (+10000)</td><td class="val">${cbHigh} 本</td></tr>
-        <tr><td>中級作戰經驗 (+1000)</td><td class="val">${cbMid} 本</td></tr>
-        <tr><td>高級認知載體 (+10000)</td><td class="val">${cgHigh} 本</td></tr>
-        <tr><td>初級認知載體 (+1000)</td><td class="val">${cgMid} 本</td></tr>
-        <tr><td colspan="2" class="item-label">突破圓盤</td></tr>
-        <tr><td>協議圓盤</td><td class="val">${r.disc}</td></tr>
-        <tr><td>協議圓盤組</td><td class="val">${r.discG}</td></tr>
-        <tr><td colspan="2" class="item-label">菁英化香菇</td></tr>
-        <tr><td>輕香菇</td><td class="val">${r.mush[0]}</td></tr>
-        <tr><td>中香菇</td><td class="val">${r.mush[1]}</td></tr>
-        <tr><td>重香菇</td><td class="val">${r.mush[2]}</td></tr>
-        <tr><td>高級香菇</td><td class="val">${r.mush[3]}</td></tr>
-        <tr><td colspan="2" class="item-label">技能稜柱</td></tr>
-        <tr><td>協議稜柱</td><td class="val">${r.p}</td></tr>
-        <tr><td>協議稜柱組</td><td class="val">${r.pg}</td></tr>
-        <tr><td colspan="2" class="item-label">技能多齒葉</td></tr>
-        <tr><td>晶化多齒葉</td><td class="val">${r.leaf[0]}</td></tr>
-        <tr><td>純晶多齒葉</td><td class="val">${r.leaf[1]}</td></tr>
-        <tr><td>至晶多齒葉</td><td class="val">${r.leaf[2]}</td></tr>
-        <tr><td colspan="2" class="item-label">專精與天賦</td></tr>
-        <tr><td>晶狀葉</td><td class="val">${r.cogL}</td></tr>
-        <tr><td>珍貴培養材料</td><td class="val">${r.rare}</td></tr>
+        <tr><td>折金券總額</td><td class="val">${resGold.toLocaleString()}</td></tr>
+        <tr><td colspan="2" class="item-label">角色經驗書</td></tr>
+        <tr><td>高級作戰經驗 (1-60)</td><td class="val">${Math.floor(resCb/10000)}</td></tr>
+        <tr><td>中級作戰經驗 (1-60)</td><td class="val">${Math.ceil((resCb%10000)/1000)}</td></tr>
+        <tr><td>高級認知載體 (61-90)</td><td class="val">${Math.floor(resCg/10000)}</td></tr>
+        <tr><td>初級認知載體 (61-90)</td><td class="val">${Math.ceil((resCg%10000)/1000)}</td></tr>
+        <tr><td colspan="2" class="item-label">武器經驗素材</td></tr>
+        <tr><td>武器檢查裝置 (藍色)</td><td class="val">${Math.ceil((resWp%10000)/1000)}</td></tr>
+        <tr><td>武器檢查套組 (紫色)</td><td class="val">${Math.floor(resWp/10000)}</td></tr>
+        <tr><td colspan="2" class="item-label">角色突破素材</td></tr>
+        <tr><td>協議圓盤</td><td class="val">${Math.max(0, cr.d - v('h_d'))}</td></tr>
+        <tr><td>協議圓盤組</td><td class="val">${Math.max(0, cr.dg - v('h_dg'))}</td></tr>
+        <tr><td>輕香菇</td><td class="val">${Math.max(0, cr.m1 - v('h_m1'))}</td></tr>
+        <tr><td>中香菇</td><td class="val">${Math.max(0, cr.m2 - v('h_m2'))}</td></tr>
+        <tr><td>重香菇</td><td class="val">${Math.max(0, cr.m3 - v('h_m3'))}</td></tr>
+        <tr><td>高級香菇</td><td class="val">${Math.max(0, cr.m4 - v('h_m4'))}</td></tr>
+        <tr><td>珍貴培養材料 (精英化)</td><td class="val">${Math.max(0, cr.re - v('h_re'))}</td></tr>
+        <tr><td colspan="2" class="item-label">角色天賦.技能素材</td></tr>
+        <tr><td>協議稜柱</td><td class="val">${Math.max(0, cr.p - v('h_p'))}</td></tr>
+        <tr><td>協議稜柱組</td><td class="val">${Math.max(0, cr.pg - v('h_pg'))}</td></tr>
+        <tr><td>晶化多齒葉</td><td class="val">${Math.max(0, cr.l1 - v('h_l1'))}</td></tr>
+        <tr><td>純晶多齒葉</td><td class="val">${Math.max(0, cr.l2 - v('h_l2'))}</td></tr>
+        <tr><td>至晶多齒葉</td><td class="val">${Math.max(0, cr.l3 - v('h_l3'))}</td></tr>
+        <tr><td>晶狀葉</td><td class="val">${Math.max(0, cr.cl - v('h_cl'))}</td></tr>
+        <tr><td>珍貴培養材料 (專精)</td><td class="val">${Math.max(0, cr.rs - v('h_rs'))}</td></tr>
+        <tr><td colspan="2" class="item-label">裝備突破材料</td></tr>
+        <tr><td>強固模具</td><td class="val">${Math.max(0, wr.d1 - v('h_wd1'))}</td></tr>
+        <tr><td>重型強固模具</td><td class="val">${Math.max(0, wr.d2 - v('h_wd2'))}</td></tr>
+        <tr><td>輕黯石</td><td class="val">${Math.max(0, wr.s1 - v('h_ws1'))}</td></tr>
+        <tr><td>中黯石</td><td class="val">${Math.max(0, wr.s2 - v('h_ws2'))}</td></tr>
+        <tr><td>重黯石</td><td class="val">${Math.max(0, wr.s3 - v('h_ws3'))}</td></tr>
+        <tr><td>金色石頭</td><td class="val">${Math.max(0, wr.s4 - v('h_ws4'))}</td></tr>
+        <tr><td>珍貴培養材料 (武器突破)</td><td class="val">${Math.max(0, wr.rare - v('h_wrare'))}</td></tr>
     `;
+    saveToLocal(); 
 }
 
-window.onload = () => { updateOptions(); calc(); };
+window.onload = () => {
+    loadFromLocal(); 
+    if (!document.getElementById('targetLv').value) {
+        document.getElementById('targetLv').value = "-1";
+        document.getElementById('wpTargetLv').value = "-1";
+    }
+    calc(); 
+};
 </script>
 </body>
 </html>
